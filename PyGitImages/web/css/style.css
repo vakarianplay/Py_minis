@@ -1,0 +1,25 @@
+:root { --bg: #f4f5f7; --card: #fff; --accent: #2da44e; --text: #222; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text);
+       display: flex; justify-content: center; padding: 40px 16px; }
+.card { background: var(--card); border-radius: 12px; padding: 28px; width: 100%; max-width: 480px;
+        box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+h1 { font-size: 1.3rem; margin-top: 0; }
+label { display: block; margin: 10px 0 4px; font-size: .9rem; }
+label.checkbox { display: flex; align-items: center; gap: 8px; }
+input[type="password"], input[type="file"], select {
+  width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 8px; }
+button { margin-top: 14px; width: 100%; padding: 11px; border: 0; border-radius: 8px;
+         background: var(--accent); color: #fff; font-size: 1rem; cursor: pointer; }
+button:disabled { background: #bbb; cursor: not-allowed; }
+.hidden { display: none; }
+.hint { color: #666; font-size: .85rem; margin: 4px 0 12px; }
+#status { min-height: 1.2em; font-size: .9rem; }
+#status.error { color: #c00; }
+#status.ok { color: #0a7d32; }
+#result a { word-break: break-all; }
+.meme { width: 100%; border-radius: 12px; display: block; }
+.meme-caption { text-align: center; font-weight: 600; margin-top: 12px; }
+#auth-state { color: #0a7d32; font-size: .9rem; }
+button.link { display: inline; width: auto; margin: 0; padding: 0; background: none;
+              color: #666; font-size: .85rem; text-decoration: underline; }

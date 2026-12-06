@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Image Host</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Загрузка картинок на GitHub</h1>
+    <p id="repo-info" class="hint"></p>
+
+    <section id="upload-section">
+      <label for="image">Картинка или GIF (JPEG / PNG / WebP / GIF)</label>
+      <input type="file" id="image" accept="image/jpeg,image/png,image/webp,image/gif">
+
+      <div id="auth-block">
+        <label for="token">Токен доступа</label>
+        <input type="password" id="token" autocomplete="off" maxlength="512"
+               placeholder="Проверка выполнится автоматически">
+        <label class="checkbox">
+          <input type="checkbox" id="remember"> Запомнить сессию на этом устройстве
+        </label>
+      </div>
+      <p id="auth-state" class="hidden">Доступ подтверждён.
+        <button id="logout-btn" type="button" class="link">Выйти</button>
+      </p>
+
+      <button id="upload-btn" type="button" disabled>Загрузить картинку</button>
+    </section>
+
+    <p id="status" role="status"></p>
+    <p id="result" class="hidden">Прямая ссылка: <a id="result-link" target="_blank" rel="noopener noreferrer"></a></p>
+  </main>
+  <script src="js/app.js"></script>
+</body>
+</html>
