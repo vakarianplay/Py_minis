@@ -6,6 +6,7 @@ const I18N = {
   en: {
     serverChecking: "Checking server…", serverOk: "Server OK", serverDown: "Server unavailable",
     fileLabel: "Image or GIF (JPEG / PNG / WebP / GIF)",
+    dropTitle: "Select or drag images here", pasteHint: "Paste",
     tokenLabel: "Access token", tokenPlaceholder: "Validation runs automatically",
     rememberLabel: "Remember session on this device",
     accessGranted: "Access granted.", logout: "Log out", uploadBtn: "Upload image",
@@ -31,6 +32,7 @@ const I18N = {
   ru: {
     serverChecking: "Проверяем сервер…", serverOk: "Сервер ОК", serverDown: "Сервер недоступен",
     fileLabel: "Картинка или GIF (JPEG / PNG / WebP / GIF)",
+    dropTitle: "Выберите или перетащите изображения", pasteHint: "Вставить",
     tokenLabel: "Токен доступа", tokenPlaceholder: "Проверка выполнится автоматически",
     rememberLabel: "Запомнить сессию на этом устройстве",
     accessGranted: "Доступ подтверждён.", logout: "Выйти", uploadBtn: "Загрузить картинку",
@@ -93,6 +95,7 @@ const els = {
   copyBtn: $("copy-btn"),
   progressWrap: $("progress-wrap"), progressBar: $("progress-bar"),
   progressLabel: $("progress-label"),
+  dropzone: $("dropzone"), dropzoneFile: $("dropzone-file"),
 };
 
 // ---------- прогресс-бар и статус сервера ----------
@@ -290,6 +293,60 @@ els.logoutBtn.addEventListener("click", async () => {
   lastTriedToken = "";
   setUnauthorized();
   setStatus(t("sessionEnded"));
+});
+
+// ---------- dropzone: клик, drag&drop, вставка из буфера ----------
+
+function updateDropzoneFile() {
+  const file = els.image.files[0];
+  if (file) {
+    els.dropzoneFile.textContent = file.name;
+    els.dropzoneFile.classList.remove("hidden");
+  } else {
+    els.dropzoneFile.textContent = "";
+    els.dropzoneFile.classList.add("hidden");
+  }
+}
+
+els.dropzone.addEventListener("click", () => els.image.click());
+els.dropzone.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    els.image.click();
+  }
+});
+els.image.addEventListener("change", updateDropzoneFile);
+
+["dragenter", "dragover"].forEach((type) =>
+  els.dropzone.addEventListener(type, (event) => {
+    event.preventDefault();
+    els.dropzone.classList.add("dragover");
+  }));
+["dragleave", "drop"].forEach((type) =>
+  els.dropzone.addEventListener(type, (event) => {
+    event.preventDefault();
+    els.dropzone.classList.remove("dragover");
+  }));
+els.dropzone.addEventListener("drop", (event) => {
+  const file = event.dataTransfer.files && event.dataTransfer.files[0];
+  if (!file) return;
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  els.image.files = dt.files;
+  updateDropzoneFile();
+});
+
+document.addEventListener("paste", (event) => {
+  const item = Array.from(event.clipboardData?.items || [])
+    .find((i) => i.kind === "file" && i.type.startsWith("image/"));
+  if (!item) return;
+  const file = item.getAsFile();
+  if (!file) return;
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  els.image.files = dt.files;
+  updateDropzoneFile();
+  event.preventDefault();
 });
 
 els.uploadBtn.addEventListener("click", async () => {
