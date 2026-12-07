@@ -23,10 +23,18 @@
     </div>
 
     <section id="upload-section">
-      <label class="label-block">
-        <span data-i18n="fileLabel">Image or GIF (JPEG / PNG / WebP / GIF)</span>
-        <input type="file" id="image" accept="image/jpeg,image/png,image/webp,image/gif">
-      </label>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"></path>
+          <circle cx="12" cy="13.5" r="3.5"></circle>
+        </svg>
+        <p class="dropzone-title" data-i18n="dropTitle">Select or drag images here</p>
+        <p class="dropzone-hint"><span data-i18n="pasteHint">Paste</span> <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>V</kbd></p>
+        <p id="dropzone-file" class="dropzone-file hidden"></p>
+        <input type="file" id="image" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+      </div>
 
       <div id="auth-block">
         <label class="label-block">
