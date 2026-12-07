@@ -9,12 +9,41 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .config import Config
+from .config import Config, UiAsset
 from .jobs import QueueFullError, UploadQueue
 from .security import AttackDetector, RateLimiter, SessionStore, TokenValidator
 from .validation import ALLOWED_EXTENSIONS, detect_image_ext
 
 COOKIE_NAME = "gh_session"
+
+
+def _escape_attr(value: str) -> str:
+    return (value.replace("&", "&amp;").replace('"', "&quot;")
+            .replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def render_index(cfg: Config) -> bytes:
+    """Подставляет ui.title / ui.icon / ui.favicon в шаблон index.html."""
+    template = (cfg.server.web_dir / "index.html").read_text(encoding="utf-8")
+
+    def asset_html(asset: UiAsset, css_class: str, alt: str) -> str:
+        if asset.source == "none" or not asset.value:
+            return ""
+        src = asset.value if asset.source == "url" else asset.value.lstrip("/")
+        return f'<img class="{css_class}" src="{_escape_attr(src)}" alt="{alt}">'
+
+    favicon = cfg.ui.favicon
+    if favicon.source == "none" or not favicon.value:
+        favicon_link = ""
+    else:
+        href = favicon.value if favicon.source == "url" else favicon.value.lstrip("/")
+        favicon_link = f'<link rel="icon" href="{_escape_attr(href)}">'
+
+    html = (template
+            .replace("{{app_title}}", _escape_attr(cfg.ui.title))
+            .replace("{{brand_icon}}", asset_html(cfg.ui.icon, "brand-icon", "logo"))
+            .replace("{{favicon_link}}", favicon_link))
+    return html.encode("utf-8")
 
 
 class ApiError(Exception):
@@ -73,9 +102,11 @@ def make_handler(cfg: Config, jobs: UploadQueue, sessions: SessionStore,
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(payload)))
+            # Внешние картинки разрешены для ui.icon / ui.favicon (source: url).
+            # Скрипты и стили — по-прежнему только свои.
             self.send_header("Content-Security-Policy",
                              "default-src 'self'; script-src 'self'; style-src 'self'; "
-                             "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+                             "img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; "
                              "base-uri 'none'; form-action 'self'")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
@@ -151,8 +182,7 @@ def make_handler(cfg: Config, jobs: UploadQueue, sessions: SessionStore,
                 return self._json(200, {
                     "max_upload_mb": cfg.security.max_upload_mb,
                     "allowed_extensions": list(ALLOWED_EXTENSIONS),
-                    "repo": cfg.github.full_name,
-                    "branch": cfg.github.branch,
+                    "title": cfg.ui.title,
                 })
 
             if rel == "/api/session":
@@ -170,8 +200,12 @@ def make_handler(cfg: Config, jobs: UploadQueue, sessions: SessionStore,
                     raise ApiError(404, "Задача не найдена")
                 return self._json(200, job)
 
+            # index.html рендерится с подстановкой ui-параметров
+            if rel == "/":
+                return self._send(200, render_index(cfg), "text/html; charset=utf-8")
+
             # статика веб-интерфейса
-            filename = "index.html" if rel == "/" else rel.lstrip("/")
+            filename = rel.lstrip("/")
             file_path = (cfg.server.web_dir / filename).resolve()
             if not file_path.is_relative_to(cfg.server.web_dir) or not file_path.is_file():
                 raise ApiError(404, "Not found")   # path traversal закрыт

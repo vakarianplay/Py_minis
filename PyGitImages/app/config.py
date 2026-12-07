@@ -39,20 +39,52 @@ class GitHubConfig:
         return f"{self.owner}/{self.repo}"
 
 
+@dataclass(frozen=True)
+class UiAsset:
+    source: str    # url | file | none
+    value: str
+
+
+@dataclass(frozen=True)
+class UiConfig:
+    title: str
+    icon: UiAsset
+    favicon: UiAsset
+
+
 class Config:
     """Загружает и валидирует YAML-конфиг один раз при старте."""
 
     FILENAME_MODES = ("original", "random")
 
-    def __init__(self, server: ServerConfig, security: SecurityConfig, github: GitHubConfig):
+    def __init__(self, server: ServerConfig, security: SecurityConfig,
+                 github: GitHubConfig, ui: UiConfig):
         self.server = server
         self.security = security
         self.github = github
+        self.ui = ui
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> "Config":
         raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
         s, sec, gh = raw["server"], raw["security"], raw["github"]
+        ui_raw = raw.get("ui") or {}
+
+        def parse_asset(block, name: str) -> UiAsset:
+            block = block or {}
+            source = block.get("source", "none")
+            if source not in ("url", "file", "none"):
+                raise ValueError(f"ui.{name}.source должен быть url | file | none")
+            value = str(block.get("value", ""))
+            if source == "url" and not value.startswith(("https://", "http://")):
+                raise ValueError(f"ui.{name}.value должен быть http(s)-ссылкой")
+            return UiAsset(source=source, value=value)
+
+        ui = UiConfig(
+            title=str(ui_raw.get("title", "Image server")),
+            icon=parse_asset(ui_raw.get("icon"), "icon"),
+            favicon=parse_asset(ui_raw.get("favicon"), "favicon"),
+        )
 
         endpoint = "/" + s.get("endpoint", "/").strip("/")
         endpoint = endpoint.rstrip("/") or "/"
@@ -108,4 +140,5 @@ class Config:
                 folder=folder,
                 filename_mode=filename_mode,
             ),
+            ui=ui,
         )

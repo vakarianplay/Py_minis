@@ -130,7 +130,7 @@ function rickroll() {
   img.className = "meme";
   const caption = document.createElement("p");
   caption.className = "meme-caption";
-  caption.textContent = "Never gonna give you up, never gonna let you down… 🎵";
+  caption.textContent = "Never gonna give you up, never gonna let you down";
   document.querySelector("main").replaceChildren(img, caption);
 }
 
@@ -206,7 +206,7 @@ async function waitJob(jobId) {
     if (job.status === "error") throw new Error(job.error);
     const label = job.status === "running" ? t("uploadingGitHub") : t("inQueue");
     showProgress(Math.min(80, 40 + i * 5), label);
-    setStatus(label);
+    // setStatus(label);
   }
   throw new Error(t("waitTimeout"));
 }
@@ -214,7 +214,7 @@ async function waitJob(jobId) {
 // «Подготовка ссылки»: ровно 2 секунды, прогресс 80 → 100%
 async function prepareLink() {
   const started = Date.now();
-  setStatus(t("preparingLink"));
+  // setStatus(t("preparingLink"));
   while (Date.now() - started < 2000) {
     const frac = (Date.now() - started) / 2000;
     showProgress(80 + frac * 20, t("preparingLink"));
