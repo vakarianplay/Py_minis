@@ -301,7 +301,7 @@ def run_server(cfg: Config, jobs: UploadQueue, sessions: SessionStore,
     handler = make_handler(cfg, jobs, sessions, validator, limiter)
     server = ThreadingHTTPServer((cfg.server.host, cfg.server.port), handler)
     base = cfg.server.endpoint.rstrip("/")
-    print(f"Веб-интерфейс: http://{cfg.server.host}:{cfg.server.port}{base}/")
+    print(f"Run: http://{cfg.server.host}:{cfg.server.port}{base}/")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
