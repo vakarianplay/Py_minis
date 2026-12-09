@@ -112,3 +112,59 @@ footer { background: var(--bg-card); border: 1px solid var(--border); border-rad
   .brand { flex-direction: column; align-items: flex-start; }
   .brand-icon { width: 56px; height: 56px; }
 }
+/* ---------- Dropzone (meshpic style) ---------- */
+.dropzone {
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  background: var(--bg-card-alt);
+  padding: 2.4rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  transition: border-color .2s ease, background .2s ease;
+}
+.dropzone:hover, .dropzone:focus-visible, .dropzone.dragover {
+  border-color: var(--accent);
+  background: rgba(55, 255, 139, 0.05);
+}
+.dropzone-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--text-secondary);
+}
+.dropzone:hover .dropzone-icon,
+.dropzone.dragover .dropzone-icon { color: var(--accent); }
+.dropzone-title {
+  margin: .9rem 0 .4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.dropzone-hint {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  gap: .35rem; flex-wrap: wrap;
+}
+.dropzone-hint kbd {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  padding: .1rem .45rem;
+  font-family: inherit;
+  font-size: .8rem;
+  color: var(--text-primary);
+}
+.dropzone-limits {
+  margin: .7rem 0 0;
+  font-size: .8rem;
+  color: var(--text-secondary);
+  opacity: .8;
+}
+.dropzone-file {
+  margin: .8rem 0 0;
+  font-size: .9rem;
+  color: var(--accent);
+  word-break: break-all;
+}

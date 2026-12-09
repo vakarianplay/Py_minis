@@ -6,7 +6,8 @@ const I18N = {
   en: {
     serverChecking: "Checking server…", serverOk: "Server OK", serverDown: "Server unavailable",
     fileLabel: "Image or GIF (JPEG / PNG / WebP / GIF)",
-    dropTitle: "Select or drag images here", pasteHint: "Paste",
+    dropTitle: "Choose or drag an image", pasteHint: "Paste",
+    dropLimits: "Max 10MB • JPG, PNG, GIF, WebP",
     tokenLabel: "Access token", tokenPlaceholder: "Validation runs automatically",
     rememberLabel: "Remember session on this device",
     accessGranted: "Access granted.", logout: "Log out", uploadBtn: "Upload image",
@@ -16,7 +17,7 @@ const I18N = {
     enterToken: "Enter the token first.",
     badFileType: "Invalid file type. Only JPEG, PNG, WebP and GIF are accepted.",
     sending: "Uploading file to server…", inQueue: "Queued, waiting for a free slot…",
-    uploadingGitHub: "Uploading to GitHub…", preparingLink: "Preparing link…",
+    uploadingImageServer: "Uploading…", preparingLink: "Preparing link…",
     waitTimeout: "Timed out, check the job later", badLink: "Server returned an invalid link",
     networkError: "Network error while uploading the file",
     done: "Done! File: ",
@@ -32,7 +33,8 @@ const I18N = {
   ru: {
     serverChecking: "Проверяем сервер…", serverOk: "Сервер ОК", serverDown: "Сервер недоступен",
     fileLabel: "Картинка или GIF (JPEG / PNG / WebP / GIF)",
-    dropTitle: "Выберите или перетащите изображения", pasteHint: "Вставить",
+    dropTitle: "Выберите или перетащите изображение", pasteHint: "Вставить",
+    dropLimits: "Макс. 10 МБ • JPG, PNG, GIF, WebP",
     tokenLabel: "Токен доступа", tokenPlaceholder: "Проверка выполнится автоматически",
     rememberLabel: "Запомнить сессию на этом устройстве",
     accessGranted: "Доступ подтверждён.", logout: "Выйти", uploadBtn: "Загрузить картинку",
@@ -42,7 +44,7 @@ const I18N = {
     enterToken: "Сначала введите токен.",
     badFileType: "Недопустимый тип файла. Принимаются только JPEG, PNG, WebP и GIF.",
     sending: "Отправка файла на сервер…", inQueue: "В очереди, ждём свободный слот…",
-    uploadingGitHub: "Загружаем в GitHub…", preparingLink: "Подготовка ссылки…",
+    uploadingImageServer: "Загружаем…", preparingLink: "Подготовка ссылки…",
     waitTimeout: "Время ожидания истекло, проверьте задачу позже", badLink: "Сервер вернул некорректную ссылку",
     networkError: "Ошибка сети при отправке файла",
     done: "Готово! Файл: ",
@@ -207,7 +209,7 @@ async function waitJob(jobId) {
     });
     if (job.status === "done") return job;
     if (job.status === "error") throw new Error(job.error);
-    const label = job.status === "running" ? t("uploadingGitHub") : t("inQueue");
+    const label = job.status === "running" ? t("uploadingImageServer") : t("inQueue");
     showProgress(Math.min(80, 40 + i * 5), label);
     // setStatus(label);
   }
