@@ -1,0 +1,33 @@
+server:
+  host: 127.0.0.1         
+  port: 8080
+  endpoint: /uploader              
+  web_dir: ./web
+  secure_cookies: false    
+
+security:
+  # generate: python main.py --hash-token
+  access_token_sha256: "token"
+  session_ttl_hours: 12
+  remember_ttl_days: 30
+  sessions_file: ./data/sessions.json
+  max_upload_mb: 10
+  auth_attempts_per_minute: 5
+  max_pending_jobs: 20
+
+github:
+  # Personal Access Token. Contents: Read and write
+  token: "github_pat_"
+  repo: "gosusIogi/pictstg"  
+  branch: main
+  folder: ""                     
+  filename_mode: original          # original | random
+  
+ui:
+  title: "Best photo hosting"
+  icon:
+    source: "url"   # url | file | none
+    value: "https://cdn.simpleicons.org/webpack"
+  favicon:
+    source: "url"   # url | file | none
+    value: "https://unpkg.com/simple-icons@16.40.0/icons/imagetoolbox.svg"
